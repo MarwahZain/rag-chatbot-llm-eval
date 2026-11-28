@@ -79,3 +79,20 @@ Confirm it's a generation failure, not retrieval
 
 Log it in MANUAL-TESTS.md as TC-05: mixed scope, with the expected result above and PASS or FAIL.
 Don't change the prompt yet. In M2 this goes into the dataset as its own category, and if it fails, fixing rule 2 later becomes a nice before-and-after story: "I found a gap in the scope rule with a mixed question, changed the prompt, and the eval suite proved the fix."
+
+
+## Golden data sets
+Three design traps (this is where test design skill shows)
+**1. Copy facts exactly as the FAQ writes them.** must_contain is a plain text match: "AED 50,000" matches, but "50000" or "AED 50000" doesn't. Use "3.25%", not "3.25 %".
+
+**2. Some facts aren't unique.** AED 25 appears twice in the FAQs: the international transfer fee and the current-account low-balance fee. AED 50 also appears twice (card replacement and a branch transfer). If a case's only must_contain is a duplicated number, the test could pass on the wrong answer. Pick facts that only fit the right answer, or combine two facts.
+
+**3. For multi_chunk cases, list the source as both chunks** in expected_source, as a list:
+```
+"expected_source": ["transfers.md#How much does an international transfer cost?", "transfers.md#How long does an international transfer take?"]
+```
+
+**Two things to note in DATASET.md:**
+
+AED 25 and AED 50 (DS-01, DS-12) aren't unique facts. They're safe only together with the expected_source check.
+DS-05 is a known failure by design. M3 should mark it xfail (expected to fail) until M5 fixes the prompt.

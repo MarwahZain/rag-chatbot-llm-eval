@@ -136,6 +136,7 @@ Schedule: weekend 1 (Thu 26 to Sun 29 Nov) covers M0 to M6, weekend 2 (3 to 6 De
 
 ## Stretch (after v1.0)
 
+- [ ] Generate ~20 synthetic cases with DeepEval's Synthesizer (Gemini) from the FAQs; compare with the hand-written set (variety, grounding errors, missed risks) and record the findings in LEARNING.md
 - [ ] Same dataset scored with RAGAS, compare the results with DeepEval
 - [ ] Swap the judge to a different model family and compare the scores
 - [ ] Run each case 5 times and report the score spread (consistency metric)

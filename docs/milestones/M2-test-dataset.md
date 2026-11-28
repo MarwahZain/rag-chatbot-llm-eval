@@ -144,6 +144,12 @@ The expected results that M3 (deterministic checks), M4 (DeepEval) and M5 (secur
 | mixed_scope | 1 | partial-scope handling |
 ```
 
+## Stretch (optional, after v1.0)
+
+- [ ] Generate ~20 synthetic cases with DeepEval's Synthesizer (Gemini) from the FAQs; compare with the hand-written set (variety, grounding errors, missed risks) and record the findings in LEARNING.md
+
+Why: industry practice is "synthetic for scale, human-curated for risk". Generators tend to produce simple single-fact questions and can drift from the source, so the hand-written set stays the reference.
+
 ## Interview points
 
 - "I designed the dataset like a regression pack: each category targets one failure mode."
