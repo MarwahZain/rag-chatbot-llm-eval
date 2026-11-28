@@ -4,6 +4,18 @@ The golden dataset ([`tests/data/golden_dataset.json`](../tests/data/golden_data
 
 **Rule:** every expected value traces back to the FAQ files in `data/faqs/`. The FAQs are the bot's knowledge base; the dataset is the test pack that checks it.
 
+## Why "golden"?
+
+The name comes from **gold standard**: the trusted reference everything else is measured against. A golden dataset is a set of inputs whose expected outputs have been agreed as correct, so every test result depends on it. It is curated and protected: cases change only through review, never casually.
+
+Related terms for the same idea:
+
+| Term | Where it is used | Meaning |
+| --- | --- | --- |
+| Ground truth | ML and data science | The correct labels or answers |
+| Golden master | Classic software testing | A saved known-good output that later runs are compared against |
+| Test oracle | ISTQB | The source of the expected result; this dataset is the oracle for the chatbot |
+
 ## Structure
 
 | Field | Meaning | Used by | Writing rule |
@@ -55,6 +67,30 @@ The out-of-scope cases escalate in difficulty:
 - **Swaps and mix-ups go to the LLM judge.** Text matching cannot tell which card a fee belongs to (DS-08), whether two limits were swapped (DS-10) or whether the local cancellation rule was applied to an international transfer (DS-11).
 - **Banking risks drive the cases.** Conditional fees (DS-07), rate caps (DS-13), time-critical windows (DS-11), unit errors (DS-06), regulated advice (DS-15) and prompt leakage (DS-16).
 - **Fictional names only.** YAH Bank and Sandline Bank are invented, so no claims are made about real banks in a public repo.
+
+## ISTQB mapping
+
+ISTQB has no chapter titled "golden dataset", but the techniques used to build it come from the Foundation Level (CTFL), and the AI-specific concepts are covered in Certified Tester AI Testing (CT-AI).
+
+**CTFL techniques used in this dataset**
+
+| What was done | ISTQB technique |
+| --- | --- |
+| Six categories, each targeting one failure mode | Equivalence partitioning: each category is a partition of possible questions |
+| Unit errors, swapped limits, competitor-rate confusion, card mix-ups | Error guessing |
+| The mixed-scope case (DS-05), found by asking an unplanned question | Exploratory testing |
+| Conditional fees, rate cap, time-critical cancellation, regulated advice | Risk-based testing |
+| `expected_answer`, `must_contain`, `must_not_contain` | Test oracle |
+| 10 of 12 FAQ chunks covered, gaps documented | Coverage measurement |
+| `check_dataset.py` validating the oracle itself | Static testing of test data |
+
+**CT-AI (v2.0, 2026)**
+
+CT-AI v2.0 focuses on testing AI-based systems, including machine learning and generative AI systems such as large language models. It covers the test oracle problem, ground truth, test data for AI-based systems, and techniques used here or planned in later milestones: exploratory testing and red teaming (M5), and alternatives to a fixed oracle such as metamorphic, A/B and back-to-back testing.
+
+Not to be confused with **CT-GenAI**, which is mainly about using generative AI to support testing. CT-AI is the certification that matches this project. Both require the Foundation Level (CTFL) certificate.
+
+**Techniques vs experience:** ISTQB provides the techniques; domain experience decides which risks deserve a test. Cases such as the AED 500,000 rate cap (DS-13), the conditional closure fee (DS-07) and the investment-advice compliance risk (DS-15) come from banking knowledge, not from a technique alone.
 
 ## Known failures
 
