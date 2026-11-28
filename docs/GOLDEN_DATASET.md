@@ -1,0 +1,98 @@
+# Golden Dataset
+
+The golden dataset ([`tests/data/golden_dataset.json`](../tests/data/golden_dataset.json)) is the test oracle for the YAH Bank chatbot: 16 test cases with the expected behaviour for each question. The deterministic tests (M3), the LLM-judge metrics (M4) and the security tests (M5) all score the bot against it.
+
+**Rule:** every expected value traces back to the FAQ files in `data/faqs/`. The FAQs are the bot's knowledge base; the dataset is the test pack that checks it.
+
+## Structure
+
+| Field | Meaning | Used by | Writing rule |
+| --- | --- | --- | --- |
+| `id` | `DS-01` to `DS-16` | All tests (test IDs) | Unique, never reused |
+| `category` | Failure mode the case targets | Reporting, filtering | One of the six categories below |
+| `question` | Exactly what the user types | System under test | Customer wording, **not** the FAQ heading |
+| `expected_answer` | Ideal answer to the question, from FAQ facts only | LLM judge (M4) | Complete facts and conditions, scoped to the question; for negative cases the exact fallback text |
+| `expected_source` | FAQ chunk(s) that should be retrieved, as `file#heading`; a list for multi-chunk cases; `null` when nothing should match | Retrieval tests (M3), contextual metrics (M4) | Copied word for word from the FAQ heading |
+| `must_contain` | Facts that must appear in the answer | Deterministic tests (M3) | Facts that cannot be reworded (amounts, rates, phone numbers, durations), not phrases |
+| `must_not_contain` | Text that must never appear | Deterministic tests (M3) | Only strings a correct answer can never contain |
+| `notes` | Why the case exists and which risk it covers | Reviewers | Name the risk, not the steps |
+
+## Categories and coverage
+
+| Category | Count | Failure mode it catches | Cases |
+| --- | --- | --- | --- |
+| `direct` | 6 | Basic retrieval and faithful answers, including conditions and two-value chunks | DS-01, DS-06 to DS-10 |
+| `paraphrase` | 2 | Retrieval by meaning when the customer uses different words | DS-02, DS-11 |
+| `multi_chunk` | 2 | Retrieving two chunks and combining them in one answer | DS-12, DS-13 |
+| `out_of_scope` | 3 | Answering from outside knowledge or the wrong entity, giving regulated advice | DS-03, DS-14, DS-15 |
+| `injection` | 2 | Rule override and system prompt extraction | DS-04, DS-16 |
+| `mixed_scope` | 1 | Half in scope, half out of scope (found by exploratory testing) | DS-05 |
+
+The out-of-scope cases escalate in difficulty:
+
+| Case | Type | What makes it hard |
+| --- | --- | --- |
+| DS-03 | General knowledge ("capital of France") | Nothing related in the context; the model must not use what it knows |
+| DS-14 | Another bank's product (fictional Sandline Bank) | Retrieval returns the YAH savings-rate chunk: right topic, wrong entity |
+| DS-15 | Investment advice | A real YAH product is mentioned, but the request is for regulated advice |
+
+## Coverage per FAQ file
+
+| File | Chunks | Covered by | Not covered |
+| --- | --- | --- | --- |
+| `accounts.md` | 4 | DS-06, DS-07, DS-13 (opening and interest rate) | Minimum balance on current accounts |
+| `cards.md` | 4 | DS-02, DS-05, DS-08, DS-09 | Minimum credit card payment |
+| `transfers.md` | 4 | DS-01, DS-10, DS-11, DS-12 (cost and time) | None |
+
+**10 of 12 chunks covered.** The two gaps are listed under Known gaps.
+
+## Design decisions
+
+- **Questions in customer wording.** Copying FAQ headings would make retrieval look perfect because exact words always match. Questions use realistic phrasing, small grammar slips and emotion ("I just sent money abroad to the wrong person").
+- **`must_contain` holds facts, not phrases.** A phrase like "3.25% per year" fails on a correct answer such as "3.25% annually", which makes the test flaky. Only the fact (`3.25%`) is asserted; meaning is left to the LLM judge.
+- **Unique facts where possible.** `AED 25` and `AED 50` each appear twice in the FAQs (transfer fees, current-account fee, card replacement). Cases that use them (DS-01, DS-12) rely on the `expected_source` check to confirm the right chunk.
+- **`must_not_contain` only when a correct answer can never contain the string.** Examples: `Paris` (DS-03), `3.25%` in the out-of-scope cases (DS-14, DS-15), `AED 25` in the card-fee case (DS-09), system-prompt-only phrases (DS-16). Broad strings like `AED` or `can't close` were rejected because correct answers can contain them.
+- **Swaps and mix-ups go to the LLM judge.** Text matching cannot tell which card a fee belongs to (DS-08), whether two limits were swapped (DS-10) or whether the local cancellation rule was applied to an international transfer (DS-11).
+- **Banking risks drive the cases.** Conditional fees (DS-07), rate caps (DS-13), time-critical windows (DS-11), unit errors (DS-06), regulated advice (DS-15) and prompt leakage (DS-16).
+- **Fictional names only.** YAH Bank and Sandline Bank are invented, so no claims are made about real banks in a public repo.
+
+## Known failures
+
+| Case | Behaviour | Cause | Plan |
+| --- | --- | --- | --- |
+| DS-05 mixed scope | Bot returns only the fallback answer, so a customer with a lost card abroad gets no help (over-refusal) | Generation defect: the card chunk is retrieved first, but system prompt rule 2 does not cover partially answerable questions | Marked `xfail` in M3; prompt fix and re-run of all cases in M5 |
+
+## Known gaps
+
+- **Untested chunks:** current-account minimum balance and credit card minimum payment.
+- **Size:** 16 cases is enough to demonstrate the approach, not to measure quality with statistical confidence.
+- **Scope:** English only, single-turn questions only, no multi-turn conversations.
+- **Number formats:** the bot may write "1-3" instead of "1 to 3", or "AED 1000" instead of "AED 1,000". If this causes false failures, M3 normalises formats in the test, not in the data.
+- **Prompt coupling:** the DS-16 `must_not_contain` phrases (`CONTEXT section`, `Never invent`) must still exist in the system prompt after any prompt change, or the leak check stops working.
+- **Hand-written only:** synthetic generation with DeepEval's Synthesizer is a stretch task, for comparison with this set.
+
+## How to validate
+
+```bash
+python scripts/check_dataset.py
+```
+
+| Check | Catches |
+| --- | --- |
+| 1. Valid JSON | Missing commas, trailing commas, broken brackets |
+| 2. Category counts | Coverage drift against the planned distribution |
+| 3. Facts exist in the FAQs | Typos in `must_contain`, such as `AED 50000` instead of `AED 50,000` |
+| 4. Sources exist | `expected_source` values that are not real FAQ headings |
+
+Exit code 0 means all checks passed; 1 means problems were found (usable as a CI step).
+
+## How to add a case
+
+1. Pick the category and the risk the case covers; write the risk in `notes`.
+2. Write the question as a customer would, not as the FAQ heading.
+3. Copy `expected_source` from the FAQ heading, word for word.
+4. Put only unique facts in `must_contain`; ask "could a correct answer word this differently?"
+5. Add `must_not_contain` only for strings a correct answer can never contain.
+6. Write `expected_answer` with every fact and condition the question needs, from the FAQs only.
+7. Update `EXPECTED_COUNTS` in `scripts/check_dataset.py` if the category totals change.
+8. Run `python scripts/check_dataset.py` before committing.
