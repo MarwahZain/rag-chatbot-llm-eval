@@ -115,3 +115,9 @@ Avoid the backslash `\` at the end of a line: it breaks easily.
 
 - Read a traceback from the bottom up: the last line is the real error.
 - Restart the program after saving, or traceback line numbers will not match the code.
+
+
+---
+``pythonpath = src tests`` lets tests write ``from rag_bot import retrieve`` without the ``sys.path`` trick we used in the terminal.
+
+``markers`` registers the tags, so you can run groups: ``pytest -m retrieval``. They work like Playwright's ``@smoke``/ ``@regression`` tags.

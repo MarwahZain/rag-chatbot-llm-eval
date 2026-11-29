@@ -132,3 +132,6 @@ Exit code 0 means all checks passed; 1 means problems were found (usable as a CI
 6. Write `expected_answer` with every fact and condition the question needs, from the FAQs only.
 7. Update `EXPECTED_COUNTS` in `scripts/check_dataset.py` if the category totals change.
 8. Run `python scripts/check_dataset.py` before committing.
+
+
+**Known failures:** add a DS-12 row: "Retrieval misses the processing-time chunk in top-3 ('when will it arrive' vs 'how long does it take'); fee and limit chunks rank higher. Marked xfail in test_retrieval.py; fix and measure in M4 (top-k / chunking)."
