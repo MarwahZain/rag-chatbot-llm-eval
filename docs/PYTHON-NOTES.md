@@ -121,3 +121,66 @@ Avoid the backslash `\` at the end of a line: it breaks easily.
 ``pythonpath = src tests`` lets tests write ``from rag_bot import retrieve`` without the ``sys.path`` trick we used in the terminal.
 
 ``markers`` registers the tags, so you can run groups: ``pytest -m retrieval``. They work like Playwright's ``@smoke``/ ``@regression`` tags.
+
+```
+python -c "
+import os, time
+from dotenv import load_dotenv
+load_dotenv()
+from google import genai
+from google.genai import types
+
+client = genai.Client(http_options=types.HttpOptions(
+    timeout=30000,                                       # give up after 30 seconds
+    retry_options=types.HttpRetryOptions(attempts=1),    # no hidden retries
+))
+start = time.time()
+try:
+    r = client.models.generate_content(model=os.environ['GEMINI_MODEL'], contents='Say OK')
+    print('OK:', r.text, '|', round(time.time() - start, 1), 's')
+except Exception as e:
+    print('ERROR after', round(time.time() - start, 1), 's:', e)
+"
+```
+
+**What it does:** it makes one tiny call ("Say OK") with a timeout and without the library's automatic retries, so nothing is hidden. It doesn't touch your bot or your tests.
+
+---
+```
+python -c "
+from dotenv import load_dotenv; load_dotenv()
+from google import genai
+client = genai.Client()          # keep a reference: an unnamed client gets closed mid-loop
+for m in client.models.list():
+    if 'flash' in m.name: print(m.name)
+"
+```
+
+## pytest essentials
+
+| Command / concept | Meaning |
+| --- | --- |
+| `pytest -m retrieval` | Run only tests with that marker (like Playwright tags) |
+| `pytest -k DS-01` | Run only tests whose name contains `DS-01` |
+| `pytest -v` | Verbose: one line per test |
+| `pytest -s` | Show `print()` output (pytest hides it by default) |
+| `pytest -x` | Stop at the first failure and show its details |
+| `[ 2%]` | Progress: share of selected tests finished (1 of 34 ≈ 2%) |
+| `F` / `E` | F = assertion failed (quality); E = exception, for example the API was down (infrastructure) |
+| `x` / `XFAIL` | Known failure, expected and reported, does not break the run |
+| `XPASS(strict)` | A known failure started passing: remove it from the known-failures list |
+
+- **Parametrize** creates one test per data item, like a TestNG `@DataProvider`. Give each item an ID with `pytest.param(case, id=case["id"])`.
+- If test names show `case0`, `case1` instead of IDs, the `pytest.param(..., id=...)` wrapper is not being applied: check where the list is built.
+- **Fixtures** in `tests/conftest.py` are available to every test without importing; list the fixture name as a test argument and pytest injects it.
+- `scope="session"`: the fixture is created once per run (like `@BeforeSuite`). Used to cache one bot answer per case.
+- `pytest.ini` keys must be spelled exactly (`testpaths`, not `testpath`); an unknown key is ignored with only a warning.
+
+## Debugging lessons
+
+- **Every item fails the same way → the bug is in shared setup**, not in the items. 18 identical "fact not in FAQ" failures came from one `glob(".md")` that matched no files (needs `"*.md"`).
+- **Keep objects you need alive in a variable.** `genai.Client().models.list()` failed with "client has been closed": the unnamed client was cleaned up while the lazy list was still loading pages.
+- **A test that hangs is often an API call without a timeout.** The SDK's hidden retries made one call take 7 minutes; a diagnostic with `timeout` and `attempts=1` showed the real error (504) in 30 seconds.
+- **Override an environment variable for one command:** `GEMINI_MODEL=other-model python ...`. `load_dotenv()` does not overwrite variables that already exist, so `.env` stays unchanged.
+- **`clear` and `source` on one line become `clearsource`:** run commands on separate lines. No `(.venv)` in the prompt means activate first.
+

@@ -29,3 +29,11 @@ for c in retrieve('I lost my card in France, what is the capital of France?'):
     print('-', c.splitlines()[0])
 "
 ```
+
+```
+clear
+source .venv/bin/activate
+pytest -m retrieval -v
+pytest -m answers -v
+pytest -m answers -v -s -x -k DS-01
+```

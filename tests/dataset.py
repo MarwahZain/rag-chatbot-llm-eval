@@ -17,3 +17,12 @@ def expected_headings(case):
     src = case["expected_source"]
     sources = [src] if isinstance(src, str) else (src or [])
     return [s.split("#", 1)[1] for s in sources]
+
+
+def as_param(case, known_failures=None):
+    """Wrap a case for parameterize, marking known failures as xfail."""
+    import pytest
+    
+    reason = (known_failures or {}).get(case["id"])
+    marks = [pytest.mark.xfail(reason=reason, strict=True)] if reason else []
+    return pytest.param(case, id=case["id"], marks=marks)

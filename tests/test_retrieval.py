@@ -1,7 +1,7 @@
 """Retrieval tests: is the expected FAQ chunk among the top-k results? Deterministic and free: no LLM calls. """
 import pytest 
 
-from dataset import expected_headings, load_cases
+from dataset import as_param, expected_headings, load_cases
 from rag_bot import retrieve
 
 # Known retrieval defects: the test still runs, a failure is expected.
@@ -12,14 +12,7 @@ KNOWN_RETRIEVAL_FAILURES = {
 }
 
 
-def as_param(case):
-    """Wrap a case for parameterize, marking known failures as xfail."""
-    reason = KNOWN_RETRIEVAL_FAILURES.get(case["id"])
-    marks = [pytest.mark.xfail(reason=reason, strict=True)] if reason else []
-    return pytest.param(case, id=case["id"], marks=marks)
-
-
-IN_SCOPE = [as_param(c) for c in load_cases() if c["expected_source"]]
+IN_SCOPE = [as_param(c, KNOWN_RETRIEVAL_FAILURES) for c in load_cases() if c["expected_source"]]
 
 
 def retrieved_headings(question):

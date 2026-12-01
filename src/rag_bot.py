@@ -11,7 +11,7 @@ from google.genai import types
 
 load_dotenv() # reads GEMINI_API_KEY and GEMINI_MODEL from .env
 
-MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
+MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
 FAQ_DIR = Path(__file__).parent.parent / "data"/ "faqs"
 TOP_K = 3 # how many chunks to retrieve per question
 
@@ -53,7 +53,10 @@ def build_collection():
     return collection
     
 _collection = build_collection()  # build the collection once at startup
-_llm = genai.Client()      
+_llm = genai.Client(http_options=types.HttpOptions(
+    timeout=60_000,                                    # milliseconds: give up after 60 seconds
+    retry_options=types.HttpRetryOptions(attempts=1),  # no hidden SDK retries; ours handle it
+))
 
 # ---------- 3. Retrieve ----------
 def retrieve(question, k=TOP_K):
@@ -63,7 +66,7 @@ def retrieve(question, k=TOP_K):
 
 
 # ---------- 4. Augment + Generate ----------
-RETRYABLE_CODES = (429, 500, 503)  # busy / rate limited / server error: worth retrying
+RETRYABLE_CODES = (429, 500, 503, 504)  # rate limited / server error / busy / server timeout
 
 def generate_with_retry(prompt, attempts=4):
     """Call Gemini, retrying temporary errors with exponential backoff (2s, 4s, 8s)."""
