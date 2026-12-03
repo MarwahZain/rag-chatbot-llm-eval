@@ -88,10 +88,44 @@ Same question, same code, different behaviour. Runs 2 and 3 are the better answe
 
 | Case | Decision |
 | --- | --- |
-| DS-07 | `xfail(strict=True)` in `test_answers.py`; Known failures in `GOLDEN_DATASET.md`; GitHub issue; fix in M5 (prompt rule 5) |
+| DS-07 | ~~`xfail(strict=True)`~~ changed to `xfail(strict=False)` after Run 4 (see below); Known failures in `GOLDEN_DATASET.md`; GitHub issue; fix in M5 (prompt rule 5) |
 | DS-12 | `xfail(strict=True)`, linked to the retrieval defect; fix in M4 (top-k / chunking) |
 | DS-13 | `xfail(strict=False)` as flaky; fix in M5 (prompt rule 5), then remove the mark |
 | DS-02 | No change to the test; infrastructure handling in `conftest.py` |
+
+## Run 4 (2026-12-03): first run with xfail marks
+
+Same setup as Runs 1 to 3 (`gemini-3.5-flash-lite`, temperature 0, top-k = 3, 16 cases). First full run after adding the known-failure marks: DS-05, DS-07, DS-12 `xfail(strict=True)`, DS-13 `xfail(strict=False)`.
+
+    pytest -m answers -v
+
+| Case | Mark | Result | Meaning |
+| --- | --- | --- | --- |
+| DS-05 | strict | XFAIL | Failed as expected |
+| DS-07 | strict | **XPASS(strict) → reported as FAILED** | **Passed unexpectedly**: the answer included "6 months" and "AED 100" |
+| DS-12 | strict | XFAIL | Failed as expected |
+| DS-13 | non-strict | XFAIL | Failed this time |
+| Other cases | none | PASS | Stable |
+
+**Result:** 1 failed (DS-07 XPASS strict), 30 passed, 3 xfailed, 11 deselected, 48.79 s
+
+### Finding: DS-07 is flaky, not a stable defect
+
+The strict mark did its job: it reported that a "stable" defect had started passing. DS-07's record across full runs is now **3 failed, 1 passed**, so it is reclassified from **stable** to **flaky** ([Bot: Prompt] rule 5 suspected, plus [Bot: Model] non-determinism). Three runs were not enough to prove stability.
+
+| Case | Run 1 | Run 2 | Run 3 | Run 4 | Failure rate | Classification |
+| --- | --- | --- | --- | --- | --- | --- |
+| DS-07 | FAIL | FAIL | FAIL | PASS | 3/4 | **Flaky** (was: stable) |
+| DS-12 | FAIL | FAIL | FAIL | FAIL | 4/4 | Stable ([Bot: Retrieval]) |
+| DS-13 | FAIL | PASS | PASS | FAIL | 2/4 | Flaky |
+| DS-05 | FAIL | FAIL | FAIL | FAIL | 4/4 | Stable ([Bot: Prompt] rule 2) |
+
+### Decision
+
+- DS-07 moves from `KNOWN_FACT_FAILURES` (strict) to `FLAKY_FACT_FAILURES` (non-strict), reason updated to "Failed 3/4 runs".
+- DS-13 reason updated to "Failed 2/4 runs".
+- Expected result after the change: 0 failed.
+- Lesson: a flaky defect can look stable over a few runs. Keep strict marks on stable defects so a change in behaviour is reported, not hidden.
 
 ## Planned fixes (M5)
 

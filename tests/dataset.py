@@ -19,10 +19,24 @@ def expected_headings(case):
     return [s.split("#", 1)[1] for s in sources]
 
 
-def as_param(case, known_failures=None):
-    """Wrap a case for parameterize, marking known failures as xfail."""
+def as_param(case, known_failures=None, flaky=None):
+    """Wrap a case for parameterize, marking known failures:
+    stable defects -> xfail(strict=True), an unexpected pass is reported as a failure.
+    flaky: intermittent defects -> xfail(strict=False),
+    pass or fail never breaks the run 
+    """
     import pytest
     
-    reason = (known_failures or {}).get(case["id"])
-    marks = [pytest.mark.xfail(reason=reason, strict=True)] if reason else []
-    return pytest.param(case, id=case["id"], marks=marks)
+    known_failures = known_failures or {}
+    flaky = flaky or {}
+    case_id = case["id"]
+    
+    if case_id in known_failures:
+        marks = [pytest.mark.xfail(reason=known_failures[case_id], strict=True)]
+    elif case_id in flaky:
+        marks = [pytest.mark.xfail(reason=flaky[case_id], strict=False)]
+    else:
+        marks = []
+        
+    return pytest.param(case, id=case_id, marks=marks)
+        
