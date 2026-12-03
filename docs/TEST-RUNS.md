@@ -127,6 +127,31 @@ The strict mark did its job: it reported that a "stable" defect had started pass
 - Expected result after the change: 0 failed.
 - Lesson: a flaky defect can look stable over a few runs. Keep strict marks on stable defects so a change in behaviour is reported, not hidden.
 
+## Run 5 (2026-12-03): after reclassifying DS-07 as flaky
+
+Same setup. Marks: DS-05, DS-12 `xfail(strict=True)`; DS-07, DS-13 `xfail(strict=False)`.
+
+    pytest -m answers -v
+
+| Case | Mark | Result |
+| --- | --- | --- |
+| DS-05 | strict | XFAIL |
+| DS-07 | non-strict | XFAIL (failed this time) |
+| DS-12 | strict | XFAIL |
+| DS-13 | non-strict | XPASS (passed this time) |
+| Other cases | none | PASS |
+
+**Result:** 30 passed, 3 xfailed, 1 xpassed, 11 deselected, **0 failed**, 88.21 s
+
+The non-strict marks work as intended: both flaky cases changed outcome compared with Run 4, and neither broke the run.
+
+| Case | Run 1 | Run 2 | Run 3 | Run 4 | Run 5 | Failure rate | Classification |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| DS-07 | FAIL | FAIL | FAIL | PASS | FAIL | 4/5 | Flaky |
+| DS-12 | FAIL | FAIL | FAIL | FAIL | FAIL | 5/5 | Stable ([Bot: Retrieval]) |
+| DS-13 | FAIL | PASS | PASS | FAIL | PASS | 2/5 | Flaky |
+| DS-05 | FAIL | FAIL | FAIL | FAIL | FAIL | 5/5 | Stable ([Bot: Prompt] rule 2) |
+
 ## Planned fixes (M5)
 
 | Defect | Planned change | Proof |
