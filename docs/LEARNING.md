@@ -136,3 +136,10 @@ DS-05 is a known failure by design. M3 should mark it xfail (expected to fail) u
 "Prompt" = the bot's system prompt. 
 The question a test sends is the "test question".
 [Bot] problems are fixed in M4/M5; [Test] and [Env] problems are fixed in the test suite and never counted as bot defects.
+
+## Exact match vs key facts (why M3 checks facts, not sentences)
+LLM output is not deterministic, even at temperature 0: the same question can be worded differently on every run.
+- **Exact match** (`answer == "International transfers cost AED 25..."`) fails on any rewording, so the test goes red without a real defect (a false failure).
+- **Key-fact checks** (`"AED 25" in answer`) only check what must be true for the customer, so rewording passes and a missing or wrong fact fails.
+- **Exception:** the fallback answer *is* checked by exact match, because it is a fixed string we defined and the system prompt says "reply exactly".
+- Limit: a fact check cannot judge meaning (an honest "I don't know" vs silence, DS-12). That is what the LLM judge in M4 adds.

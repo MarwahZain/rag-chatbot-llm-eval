@@ -135,3 +135,10 @@ Exit code 0 means all checks passed; 1 means problems were found (usable as a CI
 
 
 **Known failures:** add a DS-12 row: "Retrieval misses the processing-time chunk in top-3 ('when will it arrive' vs 'how long does it take'); fee and limit chunks rank higher. Marked xfail in test_retrieval.py; fix and measure in M4 (top-k / chunking)."
+
+| Case | Behaviour | Cause | Plan |
+| --- | --- | --- | --- |
+| DS-05 mixed scope | Bot returns only the fallback answer, so a customer with a lost card abroad gets no help (over-refusal) | [Bot: Prompt] rule 2 does not cover partially answerable questions; the card chunk is retrieved first | Strict `xfail` in the facts test and the over-refusal test; fix in M5 |
+| DS-07 multi-fact | Gives the closing channels but drops the fee rule (free after 6 months, otherwise AED 100). Fails 4/5 runs | [Bot: Prompt] rule 5 brevity suspected, plus [Bot: Model] non-determinism | Non-strict `xfail` (flaky); fix in M5 |
+| DS-12 multi-chunk | Answers the cost but not the processing time ("1 to 3"). Fails 5/5 runs | [Bot: Retrieval]: the processing-time chunk is not in the top 3 | Strict `xfail` in retrieval and facts tests; fix in M4 (top-k / chunking) |
+| DS-13 multi-fact | Sometimes drops the AED 1,000 minimum deposit. Fails 2/5 runs | [Bot: Prompt] rule 5 suspected, plus [Bot: Model] non-determinism | Non-strict `xfail` (flaky); fix in M5 |

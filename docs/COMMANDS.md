@@ -37,3 +37,6 @@ pytest -m retrieval -v
 pytest -m answers -v
 pytest -m answers -v -s -x -k DS-01
 ```
+
+**Markdown preview** 
+```Cmd+Shift+V```
