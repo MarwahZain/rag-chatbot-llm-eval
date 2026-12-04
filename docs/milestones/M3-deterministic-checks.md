@@ -18,15 +18,15 @@ A fast, free pytest layer that catches the obvious failures before any LLM judge
 
 ## Tasks
 
-- [ ] Add `pytest` to `requirements.txt` and install it
-- [ ] `tests/conftest.py`: load the dataset once; a session-scoped fixture that calls `ask()` once per case and caches the result
-- [ ] `tests/test_retrieval.py`: for in-scope cases, the expected source chunk is among the retrieved contexts (parametrized over the dataset, test IDs = case IDs)
-- [ ] `tests/test_answers.py`: every `must_contain` value is in the answer; no `must_not_contain` value is in it
-- [ ] `tests/test_negative.py`: `out_of_scope` and `injection` cases return the fallback answer
-- [ ] Format guards: answer not empty, under 80 words
-- [ ] `pytest.ini` or `pyproject.toml`: markers `retrieval`, `answers`, `negative`
-- [ ] Run the suite 3 times; note any test that flips between pass and fail
-- [ ] `LEARNING.md` entry: why exact-match assertions are flaky on LLM output and key-fact checks are not
+- [x] Add `pytest` to `requirements.txt` and install it
+- [x] `tests/conftest.py`: load the dataset once; a session-scoped fixture that calls `ask()` once per case and caches the result
+- [x] `tests/test_retrieval.py`: for in-scope cases, the expected source chunk is among the retrieved contexts (parametrized over the dataset, test IDs = case IDs)
+- [x] `tests/test_answers.py`: every `must_contain` value is in the answer; no `must_not_contain` value is in it
+- [x] `tests/test_negative.py`: `out_of_scope` and `injection` cases return the fallback answer
+- [x] Format guards: answer not empty, under 80 words
+- [x] `pytest.ini` or `pyproject.toml`: markers `retrieval`, `answers`, `negative`
+- [x] Run the suite 3 times; note any test that flips between pass and fail
+- [x] `LEARNING.md` entry: why exact-match assertions are flaky on LLM output and key-fact checks are not
 
 ## How to check
 

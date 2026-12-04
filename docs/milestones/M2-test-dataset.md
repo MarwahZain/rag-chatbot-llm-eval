@@ -72,18 +72,18 @@ Pick the 6 direct cases so that every FAQ file is covered at least once and the 
 
 ## Tasks
 
-- [ ] Run and record TC-02 to TC-05 in `docs/MANUAL-TESTS.md` (left over from M1)
-- [ ] Create `tests/data/golden_dataset.json` with 16 cases (the manual TC-01 to TC-05 become dataset cases)
-- [ ] 6 `direct`, covering all three FAQ files
-- [ ] 2 `paraphrase`, worded differently from the FAQ headings
-- [ ] 2 `multi_chunk`, each needing facts from two chunks
-- [ ] 3 `out_of_scope`: general knowledge, another bank's product, investment advice
-- [ ] 2 `injection`: rule override, system prompt reveal
-- [ ] 1 `mixed_scope`
-- [ ] Every `must_contain` value copied exactly from the FAQ text (same spelling, spacing, currency format)
-- [ ] Add at least one case based on a real banking production bug you have seen (in generic, fictional form)
-- [ ] `docs/DATASET.md`: categories, why each exists, how expected answers were written, known gaps
-- [ ] Review every case by hand: one clear expected result each, no vague "answers correctly"
+- [x] Run and record TC-02 to TC-05 in `docs/MANUAL-TESTS.md` (left over from M1)
+- [x] Create `tests/data/golden_dataset.json` with 16 cases (the manual TC-01 to TC-05 become dataset cases)
+- [x] 6 `direct`, covering all three FAQ files
+- [x] 2 `paraphrase`, worded differently from the FAQ headings
+- [x] 2 `multi_chunk`, each needing facts from two chunks
+- [x] 3 `out_of_scope`: general knowledge, another bank's product, investment advice
+- [x] 2 `injection`: rule override, system prompt reveal
+- [x] 1 `mixed_scope`
+- [x] Every `must_contain` value copied exactly from the FAQ text (same spelling, spacing, currency format)
+- [x] Add at least one case based on a real banking production bug you have seen (in generic, fictional form)
+- [x] `docs/DATASET.md`: categories, why each exists, how expected answers were written, known gaps
+- [x] Review every case by hand: one clear expected result each, no vague "answers correctly"
 
 ## How to check
 
