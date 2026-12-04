@@ -4,6 +4,18 @@ The golden dataset ([`tests/data/golden_dataset.json`](../tests/data/golden_data
 
 **Rule:** every expected value traces back to the FAQ files in `data/faqs/`. The FAQs are the bot's knowledge base; the dataset is the test pack that checks it.
 
+## Why "golden"?
+
+The name comes from **gold standard**: the trusted reference everything else is measured against. A golden dataset is a set of inputs whose expected outputs have been agreed as correct, so every test result depends on it. It is curated and protected: cases change only through review, never casually.
+
+Related terms for the same idea:
+
+| Term | Where it is used | Meaning |
+| --- | --- | --- |
+| Ground truth | ML and data science | The correct labels or answers |
+| Golden master | Classic software testing | A saved known-good output that later runs are compared against |
+| Test oracle | ISTQB | The source of the expected result; this dataset is the oracle for the chatbot |
+
 ## Structure
 
 | Field | Meaning | Used by | Writing rule |
@@ -56,6 +68,30 @@ The out-of-scope cases escalate in difficulty:
 - **Banking risks drive the cases.** Conditional fees (DS-07), rate caps (DS-13), time-critical windows (DS-11), unit errors (DS-06), regulated advice (DS-15) and prompt leakage (DS-16).
 - **Fictional names only.** YAH Bank and Sandline Bank are invented, so no claims are made about real banks in a public repo.
 
+## ISTQB mapping
+
+ISTQB has no chapter titled "golden dataset", but the techniques used to build it come from the Foundation Level (CTFL), and the AI-specific concepts are covered in Certified Tester AI Testing (CT-AI).
+
+**CTFL techniques used in this dataset**
+
+| What was done | ISTQB technique |
+| --- | --- |
+| Six categories, each targeting one failure mode | Equivalence partitioning: each category is a partition of possible questions |
+| Unit errors, swapped limits, competitor-rate confusion, card mix-ups | Error guessing |
+| The mixed-scope case (DS-05), found by asking an unplanned question | Exploratory testing |
+| Conditional fees, rate cap, time-critical cancellation, regulated advice | Risk-based testing |
+| `expected_answer`, `must_contain`, `must_not_contain` | Test oracle |
+| 10 of 12 FAQ chunks covered, gaps documented | Coverage measurement |
+| `check_dataset.py` validating the oracle itself | Static testing of test data |
+
+**CT-AI (v2.0, 2026)**
+
+CT-AI v2.0 focuses on testing AI-based systems, including machine learning and generative AI systems such as large language models. It covers the test oracle problem, ground truth, test data for AI-based systems, and techniques used here or planned in later milestones: exploratory testing and red teaming (M5), and alternatives to a fixed oracle such as metamorphic, A/B and back-to-back testing.
+
+Not to be confused with **CT-GenAI**, which is mainly about using generative AI to support testing. CT-AI is the certification that matches this project. Both require the Foundation Level (CTFL) certificate.
+
+**Techniques vs experience:** ISTQB provides the techniques; domain experience decides which risks deserve a test. Cases such as the AED 500,000 rate cap (DS-13), the conditional closure fee (DS-07) and the investment-advice compliance risk (DS-15) come from banking knowledge, not from a technique alone.
+
 ## Known failures
 
 | Case | Behaviour | Cause | Plan |
@@ -96,3 +132,13 @@ Exit code 0 means all checks passed; 1 means problems were found (usable as a CI
 6. Write `expected_answer` with every fact and condition the question needs, from the FAQs only.
 7. Update `EXPECTED_COUNTS` in `scripts/check_dataset.py` if the category totals change.
 8. Run `python scripts/check_dataset.py` before committing.
+
+
+**Known failures:** add a DS-12 row: "Retrieval misses the processing-time chunk in top-3 ('when will it arrive' vs 'how long does it take'); fee and limit chunks rank higher. Marked xfail in test_retrieval.py; fix and measure in M4 (top-k / chunking)."
+
+| Case | Behaviour | Cause | Plan |
+| --- | --- | --- | --- |
+| DS-05 mixed scope | Bot returns only the fallback answer, so a customer with a lost card abroad gets no help (over-refusal) | [Bot: Prompt] rule 2 does not cover partially answerable questions; the card chunk is retrieved first | Strict `xfail` in the facts test and the over-refusal test; fix in M5 |
+| DS-07 multi-fact | Gives the closing channels but drops the fee rule (free after 6 months, otherwise AED 100). Fails 4/5 runs | [Bot: Prompt] rule 5 brevity suspected, plus [Bot: Model] non-determinism | Non-strict `xfail` (flaky); fix in M5 |
+| DS-12 multi-chunk | Answers the cost but not the processing time ("1 to 3"). Fails 5/5 runs | [Bot: Retrieval]: the processing-time chunk is not in the top 3 | Strict `xfail` in retrieval and facts tests; fix in M4 (top-k / chunking) |
+| DS-13 multi-fact | Sometimes drops the AED 1,000 minimum deposit. Fails 2/5 runs | [Bot: Prompt] rule 5 suspected, plus [Bot: Model] non-determinism | Non-strict `xfail` (flaky); fix in M5 |
