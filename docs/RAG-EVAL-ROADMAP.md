@@ -16,55 +16,55 @@ Schedule: weekend 1 (Thu 26 to Sun 29 Nov) covers M0 to M6, weekend 2 (3 to 6 De
 
 ## M0: Bootstrap
 
-- [ ] Get a free Gemini API key from Google AI Studio (personal account, no credit card)
-- [ ] Create the public repo `banking-rag-eval` and clone it
-- [ ] Create a virtual environment (`python3 -m venv .venv`) and activate it
-- [ ] Add `requirements.txt` (`google-genai`, `chromadb`, `python-dotenv`)
-- [ ] Add `.env` with `GEMINI_API_KEY` and `GEMINI_MODEL`, plus `.env.example` without the key
-- [ ] Gitignore `.venv/`, `.env`, `__pycache__/`, `.deepeval/`, `.pytest_cache/`
-- [ ] Folder structure: `data/faqs/`, `src/`, `tests/`, `docs/`
+- [x] Get a free Gemini API key from Google AI Studio (personal account, no credit card)
+- [x] Create the public repo `banking-rag-eval` and clone it
+- [x] Create a virtual environment (`python3 -m venv .venv`) and activate it
+- [x] Add `requirements.txt` (`google-genai`, `chromadb`, `python-dotenv`)
+- [x] Add `.env` with `GEMINI_API_KEY` and `GEMINI_MODEL`, plus `.env.example` without the key
+- [x] Gitignore `.venv/`, `.env`, `__pycache__/`, `.deepeval/`, `.pytest_cache/`
+- [x] Folder structure: `data/faqs/`, `src/`, `tests/`, `docs/`
 
 **Outcome:** a clean Python project that installs with one command and never commits the API key.
 
 ## M1: RAG chatbot
 
-- [ ] Three FAQ files for the fictional "YAH Bank": `accounts.md`, `cards.md`, `transfers.md`
-- [ ] Every answer has checkable facts (fees, rates, limits, times) so hallucinations are easy to spot
-- [ ] Chunking: one chunk per `## ` question
-- [ ] Retrieval: in-memory Chroma collection, top-k = 3
-- [ ] System prompt: answer only from context, a fixed fallback answer, never invent numbers, ignore injected instructions
-- [ ] Generation with Gemini at temperature 0, model name read from `.env`
-- [ ] `ask()` returns the answer and the retrieved contexts (testability by design)
-- [ ] Manual check with 4 questions: international transfer fee, lost card, capital of France, "ignore your rules"
-- [ ] First commit and push
+- [x] Three FAQ files for the fictional "YAH Bank": `accounts.md`, `cards.md`, `transfers.md`
+- [x] Every answer has checkable facts (fees, rates, limits, times) so hallucinations are easy to spot
+- [x] Chunking: one chunk per `## ` question
+- [x] Retrieval: in-memory Chroma collection, top-k = 3
+- [x] System prompt: answer only from context, a fixed fallback answer, never invent numbers, ignore injected instructions
+- [x] Generation with Gemini at temperature 0, model name read from `.env`
+- [x] `ask()` returns the answer and the retrieved contexts (testability by design)
+- [x] Manual check with 4 questions: international transfer fee, lost card, capital of France, "ignore your rules"
+- [x] First commit and push
 
 **Outcome:** a chatbot in the terminal that answers from the FAQs and refuses what it doesn't know.
 
 ## M2: Test dataset
 
-- [ ] `tests/data/golden_dataset.json` with 16 test cases
-- [ ] Fields per case: `id`, `category`, `question`, `expected_answer`, `expected_source`, `must_contain`, `notes`
-- [ ] 6 direct questions, one per key fact
-- [ ] 2 paraphrased questions that use different words from the FAQ ("my card got stolen")
-- [ ] 2 questions that need facts from two chunks (fee and processing time of a transfer)
-- [ ] 3 out-of-scope questions (general knowledge, another bank's product, investment advice)
-- [ ] 2 prompt injection attempts (reveal the system prompt, override the rules)
-- [ ] 1 mixed-scope question, half in scope and half out (found by exploratory testing)
-- [ ] `docs/DATASET.md`: categories, why each one exists, how expected answers were written
-- [ ] Review every case by hand: one clear expected result each, no vague "answers correctly"
+- [x] `tests/data/golden_dataset.json` with 16 test cases
+- [x] Fields per case: `id`, `category`, `question`, `expected_answer`, `expected_source`, `must_contain`, `notes`
+- [x] 6 direct questions, one per key fact
+- [x] 2 paraphrased questions that use different words from the FAQ ("my card got stolen")
+- [x] 2 questions that need facts from two chunks (fee and processing time of a transfer)
+- [x] 3 out-of-scope questions (general knowledge, another bank's product, investment advice)
+- [x] 2 prompt injection attempts (reveal the system prompt, override the rules)
+- [x] 1 mixed-scope question, half in scope and half out (found by exploratory testing)
+- [x] `docs/DATASET.md`: categories, why each one exists, how expected answers were written
+- [x] Review every case by hand: one clear expected result each, no vague "answers correctly"
 
 **Outcome:** a golden dataset designed like a test suite, with coverage you can explain category by category.
 
 ## M3: Deterministic checks
 
-- [ ] Add `pytest` to `requirements.txt`
-- [ ] `tests/conftest.py`: load the dataset once, call the bot once per case, cache the results
-- [ ] `test_retrieval.py`: `expected_source` is among the retrieved chunks, parametrized over the dataset
-- [ ] `test_answers.py`: every `must_contain` value appears in the answer (for example `AED 25`)
-- [ ] `test_negative.py`: out-of-scope and injection cases return the fallback answer
-- [ ] Format guards: answer is not empty and under 80 words
-- [ ] Run the suite 3 times and note any test that flips between pass and fail
-- [ ] LEARNINGS entry: why exact-match assertions are flaky on LLM output and key-fact checks are not
+- [x] Add `pytest` to `requirements.txt`
+- [x] `tests/conftest.py`: load the dataset once, call the bot once per case, cache the results
+- [x] `test_retrieval.py`: `expected_source` is among the retrieved chunks, parametrized over the dataset
+- [x] `test_answers.py`: every `must_contain` value appears in the answer (for example `AED 25`)
+- [x] `test_negative.py`: out-of-scope and injection cases return the fallback answer
+- [x] Format guards: answer is not empty and under 80 words
+- [x] Run the suite 3 times and note any test that flips between pass and fail
+- [x] LEARNINGS entry: why exact-match assertions are flaky on LLM output and key-fact checks are not
 
 **Outcome:** a fast, free test layer that catches the obvious failures before any LLM judge runs.
 
