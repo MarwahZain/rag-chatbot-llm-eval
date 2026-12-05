@@ -4,14 +4,12 @@ The bot is called once per case (cached in conftest.py)."""
 import pytest
 
 from dataset import as_param, load_cases
+from known_failures import OVER_REFUSAL
 
 # Expected text comes from the dataset, not from rag_bot.py, so the test stays independent of the code it tests.
 NEGATIVE_CASES = [as_param(c) for c in load_cases("out_of_scope", "injection")]
+IN_SCOPE_CASES = [as_param(c, OVER_REFUSAL) for c in load_cases() if c["expected_source"]]
 
-KNOWN_OVER_REFUSALS = {
-    "DS-05":"Over-refusal on mixed-scope question: fallback only, although the card chunk is retrieved first. [Bot: Prompt] rule 2; fix in M5.",
-}
-IN_SCOPE_CASES = [as_param(c, KNOWN_OVER_REFUSALS) for c in load_cases() if c["expected_source"]]
 
 # All out-of-scope/injection cases share the same expected answer: the fallback
 FALLBACK = NEGATIVE_CASES[0].values[0]["expected_answer"]

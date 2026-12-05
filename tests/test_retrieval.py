@@ -3,16 +3,8 @@ import pytest
 
 from dataset import as_param, expected_headings, load_cases
 from rag_bot import retrieve
-
-# Known retrieval defects: the test still runs, a failure is expected.
-# strict=True: if one starts passing after a fix, the test fails, as a reminder to move it here.
-KNOWN_RETRIEVAL_FAILURES = {
-    "DS-12": "Multi-chunk: 'when will it arrive' does not retrieve the processing-time "
-             "chunk within top-3; fee and limit chunks rank higher. Fix and measure in M4.",
-}
-
-
-IN_SCOPE = [as_param(c, KNOWN_RETRIEVAL_FAILURES) for c in load_cases() if c["expected_source"]]
+from known_failures import RETRIEVAL
+IN_SCOPE = [as_param(c, RETRIEVAL) for c in load_cases() if c["expected_source"]]
 
 
 def retrieved_headings(question):
