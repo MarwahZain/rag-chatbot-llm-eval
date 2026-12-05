@@ -1,5 +1,7 @@
 # Handoff
 
+**Status lives in `docs/RAG-EVAL-ROADMAP.md` and `docs/milestones/`.** This file only keeps background and key decisions; it is not updated per milestone.
+
 Where the project stands and how to continue. Read this first in a new chat or Project, together with [`RAG-EVAL-ROADMAP.md`](RAG-EVAL-ROADMAP.md) and the guide for the current milestone in [`milestones/`](milestones/).
 
 Last updated: 2026-12-02
@@ -15,27 +17,10 @@ A RAG chatbot for the fictional **YAH Bank** (Python, Chroma, Gemini) and the ev
 | M0 Bootstrap | Done |
 | M1 RAG chatbot | Done (PR #1) |
 | M2 Golden dataset | Done (PR #2) |
-| **M3 Deterministic checks** | **In progress** on branch `test/m3-deterministic-checks` |
-| M4 to M8 | Not started |
+| M3 Deterministic checks | Done (PR #3) |
+| **M4 DeepEval metrics** | **In progress** on branch `test/m4-deepeval-metrics` |
+| M5 to M8 | Not started |
 
-### M3 so far
-
-- Done and committed: `pytest.ini`, `tests/dataset.py`, `tests/test_retrieval.py` (10 passed, 1 xfailed: DS-12)
-- Done, **not yet committed**: `tests/conftest.py` (session-cached bot answers), `tests/test_answers.py` (facts, forbidden text, format), `docs/TEST-RUNS.md`, model switch and timeout change in `src/rag_bot.py`, `.env.example`
-- Stability check done: 3 full runs of `pytest -m answers`, results in `docs/TEST-RUNS.md`
-
-## Next steps (M3)
-
-1. Commit the uncommitted work above.
-2. In `tests/test_answers.py`, add to `KNOWN_FACT_FAILURES`:
-   - DS-07: `xfail(strict=True)`, stable defect (fee rule dropped)
-   - DS-12: `xfail(strict=True)`, consequence of the retrieval defect
-   - DS-13: `xfail(strict=False)`, flaky (1 failure in 3 runs); needs a non-strict option in `as_param()`
-3. `tests/conftest.py`: turn a Gemini `APIError` into `pytest.skip("BLOCKED: ...")` so infrastructure failures show as `s`, not `F`.
-4. `tests/test_negative.py`: out-of-scope and injection cases return the fallback answer.
-5. Update `docs/GOLDEN_DATASET.md` → Known failures (DS-07, DS-12, DS-13).
-6. Open 3 GitHub issues (see below).
-7. Tick M3 in the roadmap and `milestones/M3-deterministic-checks.md`; PR to `main` with a PR summary.
 
 ## Known defects (to become GitHub issues)
 
