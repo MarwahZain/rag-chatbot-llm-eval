@@ -8,6 +8,8 @@ on: [push, pull_request]
 jobs:
   deterministic:
     runs-on: ubuntu-latest
+    env: 
+        GEMIGEMINI_MODEL: gemini-3.5-flash-lite # like a system property for every step in this job
     steps:
     - uses: actions/checkout@v7
     - uses: actions/setup-python@v7
