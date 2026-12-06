@@ -15,6 +15,6 @@ jobs:
         python-version: "3.12" # as per the local
         cache: pip # reuse downloaded packages between runs
     - name: Install dependencies
-      run: pip install -r requirements.tx
+      run: pip install -r requirements.txt
     - name: Run deterministic tests
       run: pytest -m retrieval -v 

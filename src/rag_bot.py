@@ -11,7 +11,7 @@ from google.genai import types
 
 load_dotenv() # reads GEMINI_API_KEY and GEMINI_MODEL from .env
 
-MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
+MODEL = os.environ["GEMINI_MODEL"] # throws an exception when the key is missing.
 FAQ_DIR = Path(__file__).parent.parent / "data"/ "faqs"
 TOP_K = 3 # how many chunks to retrieve per question
 
@@ -108,5 +108,3 @@ if __name__ == "__main__":
         result = ask(question)
         print(f"\nBot: {result['answer']}")
         print(f"      [retrieved {len(result['contexts'])} chunks]")
-        
-        

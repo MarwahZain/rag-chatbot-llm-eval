@@ -38,5 +38,9 @@ pytest -m answers -v
 pytest -m answers -v -s -x -k DS-01
 ```
 
+```
+python scripts/check_dataset.py
+```
+
 **Markdown preview** 
 ```Cmd+Shift+V```
