@@ -53,10 +53,18 @@ def build_collection():
     return collection
     
 _collection = build_collection()  # build the collection once at startup
-_llm = genai.Client(http_options=types.HttpOptions(
+_llm = None
+
+def get_client():
+  """Create the Gemini client the first time it is needed, then reuse it."""  
+  global _llm
+  if _llm is None:
+      _llm = genai.Client(http_options=types.HttpOptions(
     timeout=60_000,                                    # milliseconds: give up after 60 seconds
     retry_options=types.HttpRetryOptions(attempts=1),  # no hidden SDK retries; ours handle it
-))
+        ))
+  return _llm
+    
 
 # ---------- 3. Retrieve ----------
 def retrieve(question, k=TOP_K):
@@ -72,7 +80,7 @@ def generate_with_retry(prompt, attempts=4):
     """Call Gemini, retrying temporary errors with exponential backoff (2s, 4s, 8s)."""
     for attempt in range(1, attempts + 1):
         try:
-            return _llm.models.generate_content(
+            return get_client().models.generate_content(
                 model=MODEL,
                 contents=prompt,
                 config=types.GenerateContentConfig(
