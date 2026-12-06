@@ -1,0 +1,20 @@
+# This workflow will install Python dependencies, run tests and lint with a single version of Python
+# For more information see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-python
+
+name: eval
+
+on: [push, pull_request]
+
+jobs:
+  deterministic:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+    - uses: actions/setup-python@v7
+      with:
+        python-version: "3.12" # as per the local
+        cache: pip # reuse downloaded packages between runs
+    - name: Install dependencies
+      run: pip install -r requirements.tx
+    - name: Run deterministic tests
+      run: pytest -m retrieval -v 
