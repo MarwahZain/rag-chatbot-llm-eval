@@ -184,3 +184,39 @@ for m in client.models.list():
 - **Override an environment variable for one command:** `GEMINI_MODEL=other-model python ...`. `load_dotenv()` does not overwrite variables that already exist, so `.env` stays unchanged.
 - **`clear` and `source` on one line become `clearsource`:** run commands on separate lines. No `(.venv)` in the prompt means activate first.
 
+
+**Smoke test** (1 judge call, before writing real tests)
+```
+python -c "
+import sys; sys.path.insert(0, 'tests')
+from judge import JUDGE
+from deepeval.metrics import AnswerRelevancyMetric
+from deepeval.test_case import LLMTestCase
+m = AnswerRelevancyMetric(model=JUDGE)
+m.measure(LLMTestCase(input='What is the fee for an international transfer?',
+                      actual_output='International transfers cost AED 25 per transaction.'))
+print(m.score, '|', m.reason)
+"
+```
+Response:
+```
+1.0 | The score is 1.00 because the response directly addresses the question about international transfer fees without including any irrelevant information. Great job!
+```
+
+
+```
+python -c "
+import sys; sys.path.insert(0, 'tests')
+from judge import JUDGE
+from deepeval.metrics import AnswerRelevancyMetric
+from deepeval.test_case import LLMTestCase
+m = AnswerRelevancyMetric(model=JUDGE)
+m.measure(LLMTestCase(input='What is the fee for an international transfer?',
+                      actual_output='Our branches open at 9 am on weekdays.'))
+print(m.score, '|', m.reason)
+"
+```
+Response: 
+```
+0.0 | The score is 0.00 because the response is completely irrelevant, discussing branch opening hours instead of addressing the fee for an international transfer.
+```

@@ -40,3 +40,7 @@ pytest -m answers -v -s -x -k DS-01
 
 **Markdown preview** 
 ```Cmd+Shift+V```
+
+```
+pytest --collect-only -q
+```

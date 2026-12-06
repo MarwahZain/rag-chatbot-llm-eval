@@ -2,3 +2,4 @@ google-genai
 chromadb
 python-dotenv
 pytest
+deepeval==4.3.7
